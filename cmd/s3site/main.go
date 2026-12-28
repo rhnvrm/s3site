@@ -20,6 +20,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -68,6 +69,8 @@ func runServe(args []string) {
 		allowInsecureAdmin = fs.Bool("allow-insecure-admin", envBoolOr("S3SITE_ALLOW_INSECURE_ADMIN", false), "Allow the insecure public admin UI/API")
 		storage            = fs.String("storage", envOr("S3SITE_STORAGE", "memory"), "Storage mode: memory or disk")
 		dataDir            = fs.String("data-dir", envOr("S3SITE_DATA_DIR", ""), "Directory for disk storage (default: $TMPDIR/s3site-data)")
+		maxArchiveFiles    = fs.Int("max-archive-files", envIntOr("S3SITE_MAX_ARCHIVE_FILES", 10_000), "Maximum regular files extracted per site")
+		maxArchiveBytes    = fs.Int64("max-archive-bytes", envInt64Or("S3SITE_MAX_ARCHIVE_BYTES", 1<<30), "Maximum uncompressed bytes extracted per site")
 		sitesConfig        = fs.String("sites-config", envOr("S3SITE_SITES_CONFIG", ""), "Path to hosted-sites JSON config")
 		controlSocket      = fs.String("control-socket", envOr("S3SITE_CONTROL_SOCKET", ""), "Unix socket for local control operations")
 	)
@@ -140,6 +143,9 @@ func runServe(args []string) {
 		Storage:     storageMode,
 		DataDir:     *dataDir,
 		HostedSites: hostedSites,
+
+		MaxArchiveFiles: *maxArchiveFiles,
+		MaxArchiveBytes: *maxArchiveBytes,
 	})
 	if err := sm.Validate(); err != nil {
 		logger.Error("invalid configuration", "error", err)
@@ -296,6 +302,26 @@ func envDurOr(key string, fallback time.Duration) time.Duration {
 		d, err := time.ParseDuration(v)
 		if err == nil {
 			return d
+		}
+	}
+	return fallback
+}
+
+func envIntOr(key string, fallback int) int {
+	if v := os.Getenv(key); v != "" {
+		n, err := strconv.Atoi(v)
+		if err == nil {
+			return n
+		}
+	}
+	return fallback
+}
+
+func envInt64Or(key string, fallback int64) int64 {
+	if v := os.Getenv(key); v != "" {
+		n, err := strconv.ParseInt(v, 10, 64)
+		if err == nil {
+			return n
 		}
 	}
 	return fallback
