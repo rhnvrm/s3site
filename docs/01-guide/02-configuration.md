@@ -25,6 +25,8 @@ s3site is configured via CLI flags. Every flag has a corresponding environment v
 | `-allow-insecure-admin` | `S3SITE_ALLOW_INSECURE_ADMIN` | `false` | Explicitly enable the insecure admin UI/API |
 | `-storage` | `S3SITE_STORAGE` | `memory` | Storage mode: `memory` or `disk` |
 | `-data-dir` | `S3SITE_DATA_DIR` | `$TMPDIR/s3site-data` | Directory for disk storage |
+| `-max-archive-files` | `S3SITE_MAX_ARCHIVE_FILES` | `10000` | Maximum regular files extracted per site |
+| `-max-archive-bytes` | `S3SITE_MAX_ARCHIVE_BYTES` | `1073741824` | Maximum uncompressed bytes extracted per site (1 GiB) |
 
 Environment variables take effect only when the flag is not set. Flags always win.
 
